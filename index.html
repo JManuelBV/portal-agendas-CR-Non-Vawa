@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Felmarie CR Non VAWA Calendar</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root{
+      --bg:#eef4f3;
+      --white:#ffffff;
+      --border:#cddbd8;
+      --primary:#173f3f;
+      --primary-2:#245f5d;
+      --accent:#c58b42;
+      --accent-dark:#9b6628;
+      --green:#3f7d58;
+      --blue:#2f6f9f;
+      --blue:#2f6f9f;
+      --gray:#6b7280;
+      --text:#1d2b2a;
+      --muted:#657574;
+      --hour-cell-height:82px;
+      --header-height:68px;
+    }
+
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      font-family:'Inter',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      margin:0;
+      overflow:hidden;
+    }
+
+    .hidden{display:none!important;}
+
+    .landing-screen{
+      position:fixed;
+      inset:0;
+      z-index:999999;
+      background:
+        radial-gradient(circle at top left, rgba(197,139,66,.25), transparent 32%),
+        linear-gradient(135deg,#eef4f3 0%,#d6e5e1 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+    }
+
+    .landing-card{
+      width:min(940px,100%);
+      background:rgba(255,255,255,.84);
+      border:1px solid rgba(23,63,63,.12);
+      border-radius:30px;
+      box-shadow:0 24px 70px rgba(20,50,50,.16);
+      padding:54px 38px;
+      text-align:center;
+      backdrop-filter:blur(8px);
+    }
+
+    .landing-eyebrow{
+      letter-spacing:.32rem;
+      text-transform:uppercase;
+      font-weight:800;
+      color:var(--accent-dark);
+      margin-bottom:14px;
+      font-size:.85rem;
+    }
+
+    .landing-title{
+      font-size:clamp(2rem,5vw,4.2rem);
+      font-weight:800;
+      letter-spacing:.04em;
+      color:var(--primary);
+      margin-bottom:8px;
+    }
+
+    .landing-subtitle{
+      color:#55706d;
+      font-weight:700;
+      margin-bottom:34px;
+    }
+
+    .landing-actions{
+      display:flex;
+      justify-content:center;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+
+    .landing-btn{
+      min-width:250px;
+      padding:18px 28px;
+      border:none;
+      border-radius:999px;
+      font-weight:800;
+      font-size:1rem;
+      letter-spacing:.03em;
+      transition:.2s ease;
+      box-shadow:0 10px 24px rgba(23,63,63,.12);
+      cursor:pointer;
+    }
+
+    .landing-btn:hover{transform:translateY(-2px);}
+    .btn-paralegal{background:var(--primary);color:#fff;}
+    .btn-atty{background:var(--accent);color:#fff;}
+
+    .app-container{
+      display:flex;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    .sidebar{
+      width:330px;
+      background:#fff;
+      border-right:1px solid var(--border);
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+      flex-shrink:0;
+      overflow:auto;
+    }
+
+    .main-content{
+      flex:1;
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+
+    .brand-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--primary);
+      font-weight:800;
+      line-height:1.15;
+    }
+
+    .card-soft{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:0 4px 18px rgba(0,0,0,.04);
+    }
+
+    .section-title{
+      font-size:.85rem;
+      font-weight:800;
+      color:var(--primary);
+      margin-bottom:8px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+
+    .header-bar{
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      padding:12px 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .calendar-legend{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      padding:10px 16px;
+      border-bottom:1px solid var(--border);
+      background:#f8fbfa;
+      font-size:.8rem;
+    }
+
+    .legend-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-weight:700;
+      color:#4b5f5d;
+    }
+
+    .legend-dot{
+      width:12px;
+      height:12px;
+      border-radius:999px;
+      display:inline-block;
+    }
+
+    .mini-calendar-grid{
+      display:grid;
+      grid-template-columns:repeat(6,1fr);
+      gap:4px;
+      font-size:.77rem;
+      text-align:center;
+    }
+
+    .mini-day-name{
+      font-weight:800;
+      color:var(--muted);
+      font-size:.68rem;
+      padding:3px 0;
+    }
+
+    .calendar-day{
+      padding:8px 0;
+      border-radius:8px;
+      cursor:pointer;
+      color:#455856;
+      transition:.2s;
+    }
+
+    .calendar-day:hover{background:#edf6f3;}
+    .calendar-day.week-active{background:#d4ebe6;color:var(--primary);font-weight:800;}
+    .calendar-day.today{border:1px solid var(--accent);}
+
+    .calendar-grid-container{
+      flex:1;
+      overflow:auto;
+      position:relative;
+      background:#fff;
+    }
+
+    .calendar-grid{
+      display:flex;
+      min-width:1120px;
+      position:relative;
+    }
+
+    .time-column{
+      width:84px;
+      flex-shrink:0;
+      background:#f6faf9;
+      border-right:1px solid var(--border);
+      position:sticky;
+      left:0;
+      z-index:25;
+    }
+
+    .week-day-column{
+      min-width:170px;
+      flex:1;
+      border-right:1px solid var(--border);
+      position:relative;
+      background:#fff;
+    }
+
+    .day-header{
+      position:sticky;
+      top:0;
+      z-index:12;
+      background:#e4f0ee;
+      border-bottom:2px solid var(--border);
+      text-align:center;
+      padding:10px 6px;
+      font-size:.78rem;
+      font-weight:800;
+      text-transform:uppercase;
+      color:var(--primary);
+      height:var(--header-height);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:2px;
+    }
+
+    .time-label,.hour-cell{
+      height:var(--hour-cell-height);
+      border-bottom:1px solid #e8efed;
+    }
+
+    .time-label{
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding-top:7px;
+      color:#526765;
+      font-weight:700;
+      font-size:.8rem;
+    }
+
+    .hour-cell{
+      cursor:pointer;
+      transition:.18s;
+      position:relative;
+      background:#fff;
+    }
+
+    .hour-cell:hover{background:#f6fbfa;}
+    .hour-cell.readonly{cursor:default;}
+    .hour-cell.readonly:hover{background:#fff;}
+
+    .appointment-tag{
+      position:absolute;
+      color:#fff;
+      border-radius:9px;
+      padding:6px 8px;
+      font-size:.70rem;
+      line-height:1.15;
+      box-shadow:0 6px 16px rgba(0,0,0,.12);
+      overflow:hidden;
+      border-left:4px solid rgba(0,0,0,.22);
+      min-height:46px;
+      z-index:7;
+      cursor:pointer;
+    }
+
+    .appointment-tag small{
+      display:block;
+      opacity:.98;
+      white-space:normal;
+    }
+
+    .loading-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(255,255,255,.86);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:99999;
+    }
+
+    .slot-row{
+      background:#f8fbfa;
+      border:1px solid #d9e7e4;
+      border-radius:12px;
+      padding:12px;
+      margin-bottom:10px;
+    }
+
+    .tz-note{
+      font-size:.77rem;
+      color:#5b6e6c;
+      margin-top:4px;
+    }
+
+    .copy-line{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      border:1px solid #e3ebe9;
+      background:#f8fbfa;
+      border-radius:10px;
+      padding:8px 10px;
+      margin-bottom:8px;
+    }
+
+    .copy-line span{word-break:break-word;}
+
+
+    .backlog-panel{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .backlog-scroll{
+      max-height:330px;
+      overflow:auto;
+      border:1px solid #e3ebe9;
+      border-radius:12px;
+    }
+
+    .backlog-table{
+      margin-bottom:0;
+      font-size:.76rem;
+    }
+
+    .backlog-table th{
+      position:sticky;
+      top:0;
+      background:#f6faf9;
+      z-index:2;
+      white-space:nowrap;
+    }
+
+    .backlog-table td{
+      vertical-align:middle;
+    }
+
+    .backlog-muted{
+      font-size:.75rem;
+      color:var(--muted);
+    }
+
+    @media(max-width:1000px){
+      body{overflow:auto;}
+      .app-container{height:auto;min-height:100vh;flex-direction:column;}
+      .sidebar{width:100%;height:auto;}
+      .main-content{height:75vh;}
+      .landing-actions{flex-direction:column;align-items:center;}
+    }
+  </style>
+</head>
+
+<body>
+  <div id="landingScreen" class="landing-screen">
+    <div class="landing-card">
+      <div class="landing-eyebrow">Mendoza Law Firm</div>
+      <div class="landing-title">CR Non VAWA Calendar</div>
+      <div class="landing-subtitle">Mini plataforma exclusiva para Felmarie Figueroa</div>
+
+      <div class="landing-actions">
+        <button class="landing-btn btn-paralegal" onclick="enterMode('PARALEGAL')">
+          <i class="bi bi-pencil-square me-2"></i>PARALEGAL
+        </button>
+        <button class="landing-btn btn-atty" onclick="enterMode('ATTY')">
+          <i class="bi bi-person-check-fill me-2"></i>ATTY
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="text-center">
+      <div class="spinner-border" style="color:#173f3f" role="status"></div>
+      <div class="mt-3 fw-bold">Procesando...</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="brand-title">
+        <i class="bi bi-calendar-heart-fill fs-3"></i>
+        <div>
+          <div>CR Non VAWA Calendar</div>
+          <small class="text-muted fw-semibold">Felmarie Figueroa</small>
+        </div>
+      </div>
+
+      <div class="card-soft p-3">
+        <div class="section-title">Modo activo</div>
+        <span class="badge bg-dark mb-2" id="modeBadge">Sin seleccionar</span>
+        <div class="small text-muted" id="modeDescription">
+          Selecciona Paralegal o Atty desde la pantalla inicial.
+        </div>
+        <button class="btn btn-outline-dark w-100 fw-bold mt-3" onclick="goBackToLanding()">
+          <i class="bi bi-box-arrow-left me-1"></i>Salir
+        </button>
+      </div>
+
+      <div class="card-soft p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <small class="fw-bold" id="currentMonthYear"></small>
+          <div>
+            <button class="btn btn-sm p-0 me-2" onclick="changeMonth(-1)"><i class="bi bi-chevron-left"></i></button>
+            <button class="btn btn-sm p-0" onclick="changeMonth(1)"><i class="bi bi-chevron-right"></i></button>
+          </div>
+        </div>
+        <div class="mini-calendar-grid mb-2">
+          <div class="mini-day-name">L</div>
+          <div class="mini-day-name">M</div>
+          <div class="mini-day-name">M</div>
+          <div class="mini-day-name">J</div>
+          <div class="mini-day-name">V</div>
+          <div class="mini-day-name">S</div>
+        </div>
+        <div class="mini-calendar-grid" id="miniCalendar"></div>
+      </div>
+
+      <div class="card-soft p-3">
+        <div class="section-title">Resumen visible</div>
+        <div class="d-flex justify-content-between small mb-1">
+          <span>Disponibilidades activas</span><strong id="pendingCount">0</strong>
+        </div>
+      </div>
+
+      <div id="paralegalBacklogCard" class="card-soft p-3 hidden">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <div class="section-title mb-0">BACKLOG CR</div>
+            <div class="backlog-muted">Hoja: BACKLOG CR</div>
+          </div>
+          <span class="badge bg-primary" id="backlogCount">0</span>
+        </div>
+        <button class="btn btn-dark w-100 fw-bold" type="button" onclick="openBacklogCRModal()">
+          <i class="bi bi-list-ul me-1"></i>Ver backlog / Agendar
+        </button>
+      </div>
+
+
+    </aside>
+
+    <main class="main-content">
+      <div class="header-bar">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button class="btn btn-outline-secondary btn-sm" onclick="navigateWeek(-1)">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <h2 class="mb-0 fs-5 fw-bold" id="viewTitle"></h2>
+          <button class="btn btn-outline-secondary btn-sm" onclick="navigateWeek(1)">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+          <button class="btn btn-light btn-sm border fw-bold" onclick="goToToday()">HOY</button>
+        </div>
+
+        <div class="d-flex gap-2 align-items-center">
+          <button id="topNewAvailabilityBtn" class="btn fw-bold px-4 text-white" style="background:#173f3f" onclick="openNewAvailabilityModal()">
+            <i class="bi bi-plus-lg me-2"></i>NUEVA DISPONIBILIDAD
+          </button>
+        </div>
+      </div>
+
+      <div class="calendar-grid-container">
+        <div class="calendar-grid" id="calendarGrid">
+          <div class="time-column" id="timeLabels">
+            <div class="day-header"><i class="bi bi-clock"></i></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal fade" id="availabilityModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Nueva disponibilidad CR Non VAWA</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Client ID</label>
+              <input type="text" id="clientIdInput" class="form-control" onchange="handleBacklogClientIdCheck()" placeholder="Escribe ID o selecciona desde BACKLOG CR">
+            </div>
+
+            <div class="col-md-5">
+              <label class="form-label small fw-bold">Client Name</label>
+              <input type="text" id="clientNameInput" class="form-control">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Phone</label>
+              <input type="text" id="phoneInput" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">DB Link</label>
+              <input type="url" id="dbLinkInput" class="form-control" placeholder="https://...">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Google Meet Link</label>
+              <input type="url" id="meetLinkInput" class="form-control" placeholder="https://meet.google.com/...">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Zona horaria del cliente</label>
+              <select id="clientTimeZoneInput" class="form-select" onchange="updateSlotTzNotes()">
+                <option value="America/New_York">Eastern Time / New York</option>
+                <option value="America/Chicago">Central Time / Chicago</option>
+                <option value="America/Denver">Mountain Time / Denver</option>
+                <option value="America/Los_Angeles">Pacific Time / Los Angeles</option>
+                <option value="America/Phoenix">Arizona / Phoenix</option>
+                <option value="America/Puerto_Rico">Puerto Rico</option>
+                <option value="America/Mexico_City">Mexico City</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Zona horaria base</label>
+              <input type="text" class="form-control" value="Puerto Rico (America/Puerto_Rico)" readonly>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small fw-bold">Contexto de la llamada</label>
+              <textarea id="contextInput" class="form-control" rows="4" placeholder="Escribe el contexto que Felmarie necesita para realizar la llamada..."></textarea>
+            </div>
+
+            <div class="col-12">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label small fw-bold mb-0">Disponibilidades</label>
+                <button class="btn btn-outline-dark btn-sm fw-bold" type="button" onclick="addSlotRow()">
+                  <i class="bi bi-plus-lg me-1"></i>Agregar día / margen
+                </button>
+              </div>
+              <div id="slotRows"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button class="btn text-white fw-bold px-4" style="background:#173f3f" onclick="saveAvailability()">
+            GUARDAR DISPONIBILIDADES
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="backlogCRModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title fw-bold">BACKLOG CR</h5>
+            <div class="small text-muted">Selecciona un cliente y da clic en Agendar. Después solo completas fecha y horario.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3 mb-3 align-items-end">
+            <div class="col-md-8">
+              <label class="form-label small fw-bold">Buscar por ID / cliente / asignado</label>
+              <input type="text" class="form-control" id="backlogSearchInput" placeholder="Ej. 12345, nombre del cliente o asignado" oninput="renderBacklogTable()">
+            </div>
+            <div class="col-md-4">
+              <button class="btn btn-outline-dark w-100 fw-bold" type="button" onclick="refreshBacklogCR(true)">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refrescar backlog
+              </button>
+            </div>
+          </div>
+
+          <div class="backlog-scroll">
+            <table class="table table-sm table-hover backlog-table align-middle">
+              <thead>
+                <tr>
+                  <th>ASIGNADO</th>
+                  <th>Client ID</th>
+                  <th>Client Name</th>
+                  <th>Phone</th>
+                  <th>BD Link</th>
+                  <th>Zona horaria</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="backlogTableBody">
+                <tr><td colspan="7" class="text-muted text-center py-3">Selecciona PARALEGAL para cargar backlog.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/a/macros/supportmendoza.com/s/AKfycbzwv9QszPW9DRLabic5YZpOyk4xRHDXtjJXrAd2FlCiu-a7pI3LhwZpeZ7A_42Rr91DNA/exec";
+    const LOCAL_AGENDA_KEY = "cr_non_vawa_local_agenda_v2";
+    const LOCAL_FOLLOWUP_KEY = "cr_non_vawa_local_followup_v2";
+    const BACKLOG_CR_SHEET_NAME = "BACKLOG CR";
+
+    const ATTORNEY = "FELMARIE FIGUEROA";
+    const CALL_TYPE = "CR Non VAWA";
+    const ATTY_TIME_ZONE = "America/Puerto_Rico";
+    const START_HOUR = 7;
+    const END_HOUR = 18;
+    const AUTO_REFRESH_MS = 30000;
+
+    let currentMode = "";
+    let currentSelectedDate = new Date();
+    let currentViewingMonth = new Date().getMonth();
+    let currentViewingYear = new Date().getFullYear();
+    let calendarAppointments = [];
+    let backlogCRData = [];
+    let lastClientFoundInBacklogCR = false;
+    let availabilityModal;
+    let backlogCRModal;
+    let autoRefreshTimer;
+
+    const CLIENT_COLORS = [
+      "#2f6f9f", "#3f7d58", "#8a5a9f", "#c58b42", "#b55353", "#557a95",
+      "#6d7f35", "#8f5f35", "#4c6f60", "#6c5b7b", "#355c7d", "#7d5a50"
+    ];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      availabilityModal = new bootstrap.Modal(document.getElementById("availabilityModal"));
+      backlogCRModal = new bootstrap.Modal(document.getElementById("backlogCRModal"));
+      initTimeLabels();
+      renderAll();
+      startAutoRefresh();
+    });
+
+    function enterMode(mode){
+      currentMode = mode;
+      document.getElementById("landingScreen").classList.add("hidden");
+
+      const isParalegal = mode === "PARALEGAL";
+      document.getElementById("modeBadge").className = isParalegal ? "badge mb-2 bg-primary" : "badge mb-2 bg-warning text-dark";
+      document.getElementById("modeBadge").textContent = mode;
+
+      document.getElementById("modeDescription").innerHTML = isParalegal
+        ? "Captura disponibilidades en horario Puerto Rico."
+        : "Vista de Felmarie. Puede consultar detalles, copiar datos, abrir DB/Meet y finalizar llamadas.";
+
+      toggleHiddenIfExists("newAvailabilityBtn", !isParalegal);
+      toggleHiddenIfExists("topNewAvailabilityBtn", !isParalegal);
+      toggleHiddenIfExists("paralegalBacklogCard", !isParalegal);
+
+      if(isParalegal) refreshBacklogCR(false);
+      else {
+        backlogCRData = [];
+        renderBacklogTable();
+      }
+
+      refreshAgenda(true);
+      renderAll();
+    }
+
+    function goBackToLanding(){
+      currentMode = "";
+      calendarAppointments = [];
+      backlogCRData = [];
+      toggleHiddenIfExists("paralegalBacklogCard", true);
+      renderBacklogTable();
+      document.getElementById("landingScreen").classList.remove("hidden");
+      document.getElementById("modeBadge").className = "badge bg-dark mb-2";
+      document.getElementById("modeBadge").textContent = "Sin seleccionar";
+      document.getElementById("modeDescription").innerHTML = "Selecciona Paralegal o Atty desde la pantalla inicial.";
+      renderAll();
+    }
+
+    function backendConfigured(){
+      const url = normalizeAppsScriptUrl(String(APPS_SCRIPT_URL || "").trim());
+      return !!url && !url.includes("PEGAR_AQUI") && url.includes("script.google.com/macros/s/");
+    }
+
+    function startAutoRefresh(){
+      if(autoRefreshTimer) clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => {
+        if(currentMode) refreshAgenda(false);
+        if(currentMode === "PARALEGAL") refreshBacklogCR(false);
+      }, AUTO_REFRESH_MS);
+    }
+
+    function showLoading(show){
+      document.getElementById("loadingOverlay").style.display = show ? "flex" : "none";
+    }
+
+    function toggleHiddenIfExists(id, hidden){
+      const el = document.getElementById(id);
+      if(el) el.classList.toggle("hidden", hidden);
+    }
+
+
+    async function openBacklogCRModal(){
+      if(currentMode !== "PARALEGAL"){
+        Swal.fire("Solo Paralegal", "El backlog solo está disponible en modo PARALEGAL.", "warning");
+        return;
+      }
+      if(!backlogCRData.length) await refreshBacklogCR(true);
+      renderBacklogTable();
+      backlogCRModal.show();
+    }
+
+    async function refreshBacklogCR(showOverlay = true){
+      if(currentMode !== "PARALEGAL") return;
+
+      if(!backendConfigured()){
+        backlogCRData = [];
+        renderBacklogTable();
+        return;
+      }
+
+      try{
+        if(showOverlay) showLoading(true);
+        const res = await apiGet({action:"getBacklogCR", sheet:BACKLOG_CR_SHEET_NAME});
+        if(!res.success) throw new Error(res.message || "No se pudo cargar BACKLOG CR");
+        const raw = Array.isArray(res.data) ? res.data : [];
+        backlogCRData = raw.map(normalizeBacklogCRRow).filter(r => r.clientId || r.clientName);
+        renderBacklogTable();
+      }catch(err){
+        console.error("No se pudo cargar BACKLOG CR", err);
+        backlogCRData = [];
+        renderBacklogTable();
+        const tbody = document.getElementById("backlogTableBody");
+        if(tbody){
+          tbody.innerHTML = `<tr><td colspan="7" class="text-danger text-center py-3">No se pudo cargar BACKLOG CR. Revisa Apps Script / deployment. ${escapeHtml(err.message || err)}</td></tr>`;
+        }
+        if(showOverlay) Swal.fire("Error", "No se pudo cargar BACKLOG CR desde la hoja. " + (err.message || err), "error");
+      }finally{
+        if(showOverlay) showLoading(false);
+      }
+    }
+
+    function normalizeBacklogCRRow(r){
+      return {
+        asignado:r.asignado || r.Asignado || r.ASIGNADO || r.assigned || r.Assigned || "",
+        clientId:r.clientId || r["Client ID"] || r["CLIENT ID"] || r.id || r.ID || "",
+        clientName:r.clientName || r["Client Name"] || r["CLIENT NAME"] || r.client || r.Client || "",
+        phone:r.phone || r.Phone || r.PHONE || "",
+        dbLink:r.dbLink || r["DB Link"] || r["BD Link"] || r["BD LINK"] || r["DB LINK"] || "",
+        clientTimeZone:normalizeBacklogTimeZone(r.clientTimeZone || r["Client Time Zone"] || r["Zona horaria del cliente"] || r["ZONA HORARIA DEL CLIENTE"] || "")
+      };
+    }
+
+    function renderBacklogTable(){
+      const tbody = document.getElementById("backlogTableBody");
+      const count = document.getElementById("backlogCount");
+      if(!tbody || !count) return;
+
+      if(currentMode !== "PARALEGAL"){
+        count.textContent = "0";
+        tbody.innerHTML = '<tr><td colspan="7" class="text-muted text-center py-3">Visible solo en modo PARALEGAL.</td></tr>';
+        return;
+      }
+
+      const search = String(document.getElementById("backlogSearchInput")?.value || "").trim().toLowerCase();
+      const rows = backlogCRData.filter(r => {
+        if(!search) return true;
+        return String(r.clientId || "").toLowerCase().includes(search) ||
+          String(r.clientName || "").toLowerCase().includes(search) ||
+          String(r.asignado || "").toLowerCase().includes(search);
+      });
+
+      count.textContent = `${rows.length}`;
+
+      if(!rows.length){
+        tbody.innerHTML = '<tr><td colspan="7" class="text-muted text-center py-3">Sin registros para mostrar.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(row => {
+        const safeRow = escapeAttribute(JSON.stringify(row));
+        return `
+          <tr>
+            <td>${escapeHtml(row.asignado || "")}</td>
+            <td class="fw-bold">${escapeHtml(row.clientId || "")}</td>
+            <td>${escapeHtml(row.clientName || "")}</td>
+            <td>${escapeHtml(row.phone || "")}</td>
+            <td>${row.dbLink ? `<a href="${escapeAttribute(row.dbLink)}" target="_blank">Abrir</a>` : ""}</td>
+            <td>${escapeHtml(labelTimeZone(row.clientTimeZone) || row.clientTimeZone || "")}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-dark fw-bold" type="button" onclick="loadClientFromBacklogCR('${safeRow}')">
+                Agendar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function loadClientFromBacklogCR(rowJson){
+      if(currentMode !== "PARALEGAL") return;
+      const decoder = document.createElement("textarea");
+      decoder.innerHTML = rowJson;
+      const row = JSON.parse(decoder.value);
+      clearAvailabilityModal();
+      fillClientFromBacklogCR(row);
+      addSlotRow(toYMD(currentSelectedDate), "09:00", "11:00");
+      if(backlogCRModal) backlogCRModal.hide();
+      availabilityModal.show();
+    }
+
+    function fillClientFromBacklogCR(row){
+      const normalized = normalizeBacklogCRRow(row || {});
+      document.getElementById("clientIdInput").value = normalized.clientId || "";
+      document.getElementById("clientNameInput").value = normalized.clientName || "";
+      document.getElementById("phoneInput").value = normalized.phone || "";
+      document.getElementById("dbLinkInput").value = normalized.dbLink || "";
+      if(normalized.clientTimeZone){
+        document.getElementById("clientTimeZoneInput").value = normalized.clientTimeZone;
+      }
+      lastClientFoundInBacklogCR = true;
+      updateSlotTzNotes();
+    }
+
+    async function handleBacklogClientIdCheck(){
+      if(currentMode !== "PARALEGAL") return;
+      const id = document.getElementById("clientIdInput").value.trim();
+      if(!id) return;
+
+      let found = backlogCRData.find(r => String(r.clientId || "").trim().toLowerCase() === id.toLowerCase());
+      if(found){
+        fillClientFromBacklogCR(found);
+        return;
+      }
+
+      if(!backendConfigured()) return;
+
+      try{
+        showLoading(true);
+        const res = await apiGet({action:"checkBacklogCRClient", sheet:BACKLOG_CR_SHEET_NAME, id});
+        if(!res.success) throw new Error(res.message || "No se pudo validar Client ID en BACKLOG CR");
+        const data = res && res.data ? normalizeBacklogCRRow(res.data) : null;
+
+        if(data && (data.clientId || data.clientName)){
+          fillClientFromBacklogCR(data);
+        }else{
+          lastClientFoundInBacklogCR = false;
+          Swal.fire("No encontrado", "Este ID no aparece en BACKLOG CR, pero puedes capturar la disponibilidad manualmente.", "info");
+        }
+      }catch(err){
+        console.error("No se pudo validar Client ID en BACKLOG CR", err);
+      }finally{
+        showLoading(false);
+      }
+    }
+
+    function normalizeBacklogTimeZone(value){
+      const raw = String(value || "").trim();
+      if(!raw) return "America/New_York";
+      const upper = raw.toUpperCase();
+
+      const aliases = {
+        "AMERICA/NEW_YORK":"America/New_York",
+        "NEW YORK":"America/New_York",
+        "EASTERN":"America/New_York",
+        "EST":"America/New_York",
+        "ET":"America/New_York",
+        "AMERICA/CHICAGO":"America/Chicago",
+        "CHICAGO":"America/Chicago",
+        "CENTRAL":"America/Chicago",
+        "CST":"America/Chicago",
+        "CT":"America/Chicago",
+        "AMERICA/DENVER":"America/Denver",
+        "DENVER":"America/Denver",
+        "MOUNTAIN":"America/Denver",
+        "MST":"America/Denver",
+        "MT":"America/Denver",
+        "AMERICA/LOS_ANGELES":"America/Los_Angeles",
+        "LOS ANGELES":"America/Los_Angeles",
+        "PACIFIC":"America/Los_Angeles",
+        "PST":"America/Los_Angeles",
+        "PT":"America/Los_Angeles",
+        "AMERICA/PHOENIX":"America/Phoenix",
+        "PHOENIX":"America/Phoenix",
+        "ARIZONA":"America/Phoenix",
+        "AMERICA/PUERTO_RICO":"America/Puerto_Rico",
+        "PUERTO RICO":"America/Puerto_Rico",
+        "PR":"America/Puerto_Rico",
+        "AMERICA/MEXICO_CITY":"America/Mexico_City",
+        "MEXICO CITY":"America/Mexico_City",
+        "CDMX":"America/Mexico_City"
+      };
+
+      if(aliases[upper]) return aliases[upper];
+      const matched = Object.keys(aliases).find(k => upper.includes(k));
+      return matched ? aliases[matched] : raw;
+    }
+
+    function normalizeAppsScriptUrl(url){
+      const raw = String(url || "").trim();
+      if(!raw) return raw;
+      const match = raw.match(/^https:\/\/script\.google\.com\/a\/macros\/[^/]+\/s\/(.+)$/);
+      if(match) return `https://script.google.com/macros/s/${match[1]}`;
+      return raw;
+    }
+
+    function initTimeLabels(){
+      const container = document.getElementById("timeLabels");
+      container.innerHTML = '<div class="day-header"><i class="bi bi-clock"></i></div>';
+
+      for(let hour = START_HOUR; hour <= END_HOUR; hour++){
+        const label = document.createElement("div");
+        label.className = "time-label";
+        label.textContent = formatHourLabel(hour,"00");
+        container.appendChild(label);
+      }
+    }
+
+    function renderAll(){
+      updateDateHeaders();
+      renderMiniCalendar();
+      renderCalendarColumns();
+      renderAppointmentsInGrid();
+      renderCounts();
+    }
+
+    function updateDateHeaders(){
+      const monthYear = new Intl.DateTimeFormat("es-ES",{month:"long",year:"numeric"}).format(new Date(currentViewingYear,currentViewingMonth));
+      document.getElementById("currentMonthYear").innerText = monthYear.charAt(0).toUpperCase() + monthYear.slice(1);
+
+      const {monday,saturday} = getWeekRangeFromDate(currentSelectedDate);
+      document.getElementById("viewTitle").innerText = `SEMANA ${formatUSDate(monday)} - ${formatUSDate(saturday)} · ${ATTORNEY}`;
+    }
+
+    function renderMiniCalendar(){
+      const container = document.getElementById("miniCalendar");
+      container.innerHTML = "";
+
+      const daysInMonth = new Date(currentViewingYear,currentViewingMonth + 1,0).getDate();
+      const firstDate = new Date(currentViewingYear,currentViewingMonth,1);
+      let firstDayMondayIndex = firstDate.getDay() - 1;
+      if(firstDayMondayIndex < 0) firstDayMondayIndex = 6;
+
+      const todayStr = toYMD(new Date());
+      const week = getWeekRangeFromDate(currentSelectedDate);
+      const weekStart = toYMD(week.monday);
+      const weekEnd = toYMD(week.saturday);
+
+      for(let i = 0; i < Math.min(firstDayMondayIndex, 6); i++){
+        const empty = document.createElement("div");
+        empty.className = "calendar-day";
+        container.appendChild(empty);
+      }
+
+      for(let d = 1; d <= daysInMonth; d++){
+        const loopDate = new Date(currentViewingYear,currentViewingMonth,d);
+        if(loopDate.getDay() === 0) continue;
+
+        const loopStr = toYMD(loopDate);
+        const isWeek = loopStr >= weekStart && loopStr <= weekEnd;
+        const el = document.createElement("div");
+        el.className = `calendar-day ${isWeek ? "week-active" : ""} ${loopStr === todayStr ? "today" : ""}`;
+        el.innerText = d;
+        el.onclick = () => selectDate(d);
+        container.appendChild(el);
+      }
+    }
+
+    function renderCalendarColumns(){
+      const grid = document.getElementById("calendarGrid");
+      const timeCol = document.getElementById("timeLabels");
+      grid.innerHTML = "";
+      grid.appendChild(timeCol);
+
+      getWeekDays(currentSelectedDate).forEach(dayDate => {
+        const ymd = toYMD(dayDate);
+        const col = document.createElement("div");
+        col.className = "week-day-column";
+        col.id = `col-week-${ymd}`;
+        col.innerHTML = `
+          <div class="day-header">
+            <div>${dayDate.toLocaleDateString("es-ES",{weekday:"short"}).toUpperCase()}</div>
+            <small class="text-muted fw-bold">${formatUSDate(dayDate)}</small>
+          </div>
+        `;
+
+        for(let hour = START_HOUR; hour <= END_HOUR; hour++){
+          const cell = document.createElement("div");
+          cell.className = currentMode === "PARALEGAL" ? "hour-cell" : "hour-cell readonly";
+          if(currentMode === "PARALEGAL"){
+            cell.onclick = () => openNewAvailabilityModal(ymd, `${pad(hour)}:00`);
+          }
+          col.appendChild(cell);
+        }
+
+        grid.appendChild(col);
+      });
+    }
+
+    function renderAppointmentsInGrid(){
+      document.querySelectorAll(".appointment-tag").forEach(e => e.remove());
+
+      const {monday,saturday} = getWeekRangeFromDate(currentSelectedDate);
+      const weekStart = toYMD(monday);
+      const weekEnd = toYMD(saturday);
+
+      const items = calendarAppointments
+        .map(normalizeAppointmentForUI)
+        .filter(app => {
+          const appDate = normalizeDateToYMD(app.date);
+          if(!appDate || appDate < weekStart || appDate > weekEnd) return false;
+          return app.status === "PENDING" || app.status === "";
+        });
+
+      const byDate = {};
+      items.forEach(app => {
+        const d = normalizeDateToYMD(app.date);
+        if(!byDate[d]) byDate[d] = [];
+        byDate[d].push(app);
+      });
+
+      Object.entries(byDate).forEach(([date,dayItems]) => {
+        const layout = computeOverlapLayout(dayItems);
+        layout.forEach(({app,colIndex,colCount}) => renderAppointmentTag(app,colIndex,colCount));
+      });
+    }
+
+    function renderAppointmentTag(app,colIndex,colCount){
+      const appDate = normalizeDateToYMD(app.date);
+      const col = document.getElementById(`col-week-${appDate}`);
+      if(!col) return;
+
+      const start = normalizeTimeString(app.startTime);
+      const end = normalizeTimeString(app.endTime);
+      const [h,m] = start.split(":").map(Number);
+      if(Number.isNaN(h) || h < START_HOUR || h > END_HOUR) return;
+
+      const tag = document.createElement("div");
+      tag.className = "appointment-tag";
+      tag.style.backgroundColor = getClientColor(app);
+
+      const heightUnit = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--hour-cell-height"));
+      const minutesFromStart = ((h - START_HOUR) * 60) + (m || 0);
+      const duration = Math.max(30,timeToMinutes(end) - timeToMinutes(start));
+
+      tag.style.top = `${68 + ((minutesFromStart / 60) * heightUnit)}px`;
+      tag.style.height = `${Math.max(48,(duration / 60) * heightUnit - 5)}px`;
+
+      const gap = 5;
+      const widthPct = 100 / Math.max(colCount,1);
+      tag.style.left = `calc(${colIndex * widthPct}% + ${gap}px)`;
+      tag.style.right = `auto`;
+      tag.style.width = `calc(${widthPct}% - ${gap * 2}px)`;
+
+      tag.innerHTML = `
+        <strong>${escapeHtml(app.clientId || "")} · ${escapeHtml(app.clientName || "")}</strong>
+        <small>PR: ${formatTime(start)} - ${formatTime(end)}</small>
+        <small>${escapeHtml(CALL_TYPE)}</small>
+      `;
+
+      tag.onclick = e => {
+        e.stopPropagation();
+        showAppointmentInfo(app);
+      };
+
+      col.appendChild(tag);
+    }
+
+    function computeOverlapLayout(items){
+      const sorted = items.slice().sort((a,b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+      const clusters = [];
+      let current = [];
+      let currentEnd = -1;
+
+      sorted.forEach(app => {
+        const start = timeToMinutes(app.startTime);
+        const end = timeToMinutes(app.endTime);
+        if(!current.length || start < currentEnd){
+          current.push(app);
+          currentEnd = Math.max(currentEnd,end);
+        }else{
+          clusters.push(current);
+          current = [app];
+          currentEnd = end;
+        }
+      });
+      if(current.length) clusters.push(current);
+
+      const result = [];
+      clusters.forEach(cluster => {
+        const cols = [];
+        cluster.forEach(app => {
+          const start = timeToMinutes(app.startTime);
+          let placed = false;
+          for(let i=0;i<cols.length;i++){
+            const last = cols[i][cols[i].length - 1];
+            if(timeToMinutes(last.endTime) <= start){
+              cols[i].push(app);
+              result.push({app,colIndex:i,colCount:0});
+              placed = true;
+              break;
+            }
+          }
+          if(!placed){
+            cols.push([app]);
+            result.push({app,colIndex:cols.length - 1,colCount:0});
+          }
+        });
+
+        const maxCols = Math.max(cols.length,1);
+        result.filter(r => cluster.includes(r.app)).forEach(r => r.colCount = maxCols);
+      });
+
+      return result;
+    }
+
+    function renderCounts(){
+      const normalized = calendarAppointments.map(normalizeAppointmentForUI);
+      document.getElementById("pendingCount").textContent = normalized.filter(a => a.status === "PENDING" || a.status === "").length;
+    }
+
+    function getClientColor(app){
+      const key = String(app.clientId || app.clientName || app.groupId || "cliente");
+      let hash = 0;
+      for(let i = 0; i < key.length; i++){
+        hash = ((hash << 5) - hash) + key.charCodeAt(i);
+        hash |= 0;
+      }
+      return CLIENT_COLORS[Math.abs(hash) % CLIENT_COLORS.length];
+    }
+
+    function navigateWeek(direction){
+      currentSelectedDate.setDate(currentSelectedDate.getDate() + direction * 7);
+      currentViewingMonth = currentSelectedDate.getMonth();
+      currentViewingYear = currentSelectedDate.getFullYear();
+      renderAll();
+      if(currentMode) refreshAgenda(true);
+    }
+
+    function goToToday(){
+      currentSelectedDate = new Date();
+      currentViewingMonth = currentSelectedDate.getMonth();
+      currentViewingYear = currentSelectedDate.getFullYear();
+      renderAll();
+      if(currentMode) refreshAgenda(true);
+    }
+
+    function selectDate(day){
+      currentSelectedDate = new Date(currentViewingYear,currentViewingMonth,day);
+      if(currentSelectedDate.getDay() === 0){
+        currentSelectedDate.setDate(currentSelectedDate.getDate() + 1);
+      }
+      renderAll();
+      if(currentMode) refreshAgenda(true);
+    }
+
+    function changeMonth(offset){
+      currentViewingMonth += offset;
+      if(currentViewingMonth > 11){ currentViewingMonth = 0; currentViewingYear++; }
+      if(currentViewingMonth < 0){ currentViewingMonth = 11; currentViewingYear--; }
+      renderAll();
+    }
+
+    function openNewAvailabilityModal(prefillDate = "", prefillTime = ""){
+      if(currentMode !== "PARALEGAL"){
+        Swal.fire("Solo Paralegal", "La captura de disponibilidades solo está habilitada para modo PARALEGAL.", "warning");
+        return;
+      }
+
+      clearAvailabilityModal();
+      addSlotRow(prefillDate || toYMD(currentSelectedDate), prefillTime || "09:00", addMinutesToTime(prefillTime || "09:00",120));
+      availabilityModal.show();
+    }
+
+    function clearAvailabilityModal(){
+      document.getElementById("clientIdInput").value = "";
+      document.getElementById("clientNameInput").value = "";
+      document.getElementById("phoneInput").value = "";
+      document.getElementById("dbLinkInput").value = "";
+      document.getElementById("meetLinkInput").value = "";
+      document.getElementById("clientTimeZoneInput").value = "America/New_York";
+      document.getElementById("contextInput").value = "";
+      document.getElementById("slotRows").innerHTML = "";
+      lastClientFoundInBacklogCR = false;
+    }
+
+    function addSlotRow(dateValue = "", startValue = "", endValue = ""){
+      const container = document.getElementById("slotRows");
+      const row = document.createElement("div");
+      row.className = "slot-row";
+      row.innerHTML = `
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Fecha</label>
+            <input type="date" class="form-control slot-date" value="${escapeHtml(dateValue || toYMD(currentSelectedDate))}" onchange="updateSlotTzNotes()">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">Desde</label>
+            <input type="time" class="form-control slot-start" min="07:00" max="18:00" step="300" value="${escapeHtml(startValue || "09:00")}" onchange="updateSlotTzNotes()">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">Hasta</label>
+            <input type="time" class="form-control slot-end" min="07:00" max="18:00" step="300" value="${escapeHtml(endValue || "12:00")}" onchange="updateSlotTzNotes()">
+          </div>
+          <div class="col-md-2">
+            <button type="button" class="btn btn-outline-danger w-100" onclick="this.closest('.slot-row').remove(); updateSlotTzNotes();">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+          <div class="col-12">
+            <div class="tz-note slot-tz-note">Equivalente cliente: —</div>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+      updateSlotTzNotes();
+    }
+
+    function updateSlotTzNotes(){
+      const clientTZ = document.getElementById("clientTimeZoneInput")?.value || "America/New_York";
+      document.querySelectorAll(".slot-row").forEach(row => {
+        const date = row.querySelector(".slot-date").value;
+        const start = row.querySelector(".slot-start").value;
+        const end = row.querySelector(".slot-end").value;
+        const note = row.querySelector(".slot-tz-note");
+        if(note){
+          note.textContent = `Equivalente cliente: ${formatClientWindow(date,start,end,clientTZ)}`;
+        }
+      });
+    }
+
+    async function saveAvailability(){
+      const clientIdRaw = document.getElementById("clientIdInput").value.trim();
+      const clientNameRaw = document.getElementById("clientNameInput").value.trim();
+      const phone = document.getElementById("phoneInput").value.trim();
+      const dbLink = document.getElementById("dbLinkInput").value.trim();
+      const meetLink = document.getElementById("meetLinkInput").value.trim();
+      const clientTimeZone = document.getElementById("clientTimeZoneInput").value || "America/New_York";
+      const context = document.getElementById("contextInput").value.trim();
+
+      const clientId = clientIdRaw || buildAutoClientId();
+      const clientName = clientNameRaw || "SIN NOMBRE";
+
+      const slots = Array.from(document.querySelectorAll(".slot-row")).map(row => ({
+        date: row.querySelector(".slot-date").value,
+        startTime: normalizeTimeString(row.querySelector(".slot-start").value),
+        endTime: normalizeTimeString(row.querySelector(".slot-end").value)
+      })).filter(s => s.date && s.startTime && s.endTime);
+
+      if(!slots.length){
+        Swal.fire("Falta disponibilidad", "Agrega al menos un día/margen disponible. Los datos del cliente pueden ir vacíos, pero fecha, inicio y fin sí son necesarios para ponerlo en agenda.", "warning");
+        return;
+      }
+
+      const invalidSunday = slots.find(s => new Date(s.date + "T00:00:00").getDay() === 0);
+      if(invalidSunday){
+        Swal.fire("Domingo no permitido", "El calendario operativo no contempla domingo. Cambia esa fecha.", "warning");
+        return;
+      }
+
+      const invalid = slots.find(s => timeToMinutes(s.endTime) <= timeToMinutes(s.startTime));
+      if(invalid){
+        Swal.fire("Horario inválido", "La hora final debe ser posterior a la hora inicial.", "warning");
+        return;
+      }
+
+      const payload = {
+        action:"saveSlots",
+        clientId,
+        clientName,
+        phone,
+        callType:CALL_TYPE,
+        context,
+        dbLink,
+        meetLink,
+        clientTimeZone,
+        sourceSheet:BACKLOG_CR_SHEET_NAME,
+        fromBacklogCR:lastClientFoundInBacklogCR,
+        slots
+      };
+
+      try{
+        showLoading(true);
+
+        if(!backendConfigured()){
+          const saved = saveLocalSlots(payload);
+          calendarAppointments = loadLocalAgendaForCurrentWeek();
+          renderAll();
+          availabilityModal.hide();
+          Swal.fire("REGISTRADA", "", "success");
+          return;
+        }
+
+        const res = await apiRequest(payload);
+        if(!res.success) throw new Error(res.message || "No se pudo guardar en Sheet");
+        availabilityModal.hide();
+        await refreshAgenda(false);
+        Swal.fire("REGISTRADA", "", "success");
+      }catch(err){
+        console.error("No se pudo enviar a Apps Script.", err);
+        const saved = saveLocalSlots(payload);
+        calendarAppointments = loadLocalAgendaForCurrentWeek();
+        renderAll();
+        availabilityModal.hide();
+        Swal.fire("Guardado solo local", "No se pudo guardar en la Sheet, pero dejé un respaldo local en este navegador para que no desaparezca del calendario. Error: " + (err.message || err), "warning");
+      }finally{
+        showLoading(false);
+      }
+    }
+
+    function showAppointmentInfo(app){
+      const canComplete = currentMode === "ATTY";
+      const dbLinkHtml = app.dbLink ? `<a class="btn btn-outline-dark btn-sm fw-bold me-1 mb-1" href="${escapeAttribute(app.dbLink)}" target="_blank"><i class="bi bi-database me-1"></i>Abrir DB</a>` : "";
+      const meetLinkHtml = app.meetLink ? `<a class="btn btn-success btn-sm fw-bold me-1 mb-1" href="${escapeAttribute(app.meetLink)}" target="_blank"><i class="bi bi-camera-video me-1"></i>Abrir Meet</a>` : "";
+      const clientWindow = formatClientWindow(app.date,app.startTime,app.endTime,app.clientTimeZone);
+
+      Swal.fire({
+        icon:"info",
+        title:`${escapeHtml(app.clientName || "Cliente")}`,
+        width:820,
+        html:`
+          <div class="text-start">
+            <div class="mb-2">
+              <span class="badge" style="background:${escapeAttribute(getClientColor(app))}">${escapeHtml(CALL_TYPE)}</span>
+              <span class="badge bg-light text-dark border">${escapeHtml(ATTORNEY)}</span>
+            </div>
+
+            <div class="copy-line">
+              <span><strong>ID:</strong> ${escapeHtml(app.clientId || "")}</span>
+              <button class="btn btn-sm btn-outline-dark fw-bold" onclick="copyToClipboard('${escapeAttribute(app.clientId || "")}')"><i class="bi bi-copy me-1"></i>Copiar</button>
+            </div>
+            <div class="copy-line">
+              <span><strong>Cliente:</strong> ${escapeHtml(app.clientName || "")}</span>
+              <button class="btn btn-sm btn-outline-dark fw-bold" onclick="copyToClipboard('${escapeAttribute(app.clientName || "")}')"><i class="bi bi-copy me-1"></i>Copiar</button>
+            </div>
+            <div class="copy-line">
+              <span><strong>Teléfono:</strong> ${escapeHtml(app.phone || "")}</span>
+              <button class="btn btn-sm btn-outline-dark fw-bold" onclick="copyToClipboard('${escapeAttribute(app.phone || "")}')"><i class="bi bi-copy me-1"></i>Copiar</button>
+            </div>
+
+            <p class="mt-3"><strong>Fecha:</strong> ${escapeHtml(formatUSDateValue(app.date || ""))}</p>
+            <p><strong>Horario Puerto Rico:</strong> ${escapeHtml(formatTime(app.startTime || ""))} - ${escapeHtml(formatTime(app.endTime || ""))}</p>
+            <p><strong>Horario cliente:</strong> ${escapeHtml(clientWindow)} · ${escapeHtml(labelTimeZone(app.clientTimeZone))}</p>
+            <p><strong>Contexto:</strong><br>${escapeHtml(app.context || "Sin contexto.").replace(/\n/g,"<br>")}</p>
+            <div class="mt-3">${dbLinkHtml}${meetLinkHtml}</div>
+          </div>
+        `,
+        showDenyButton:canComplete,
+        showConfirmButton:true,
+        confirmButtonText:"Cerrar",
+        denyButtonText:"Finalizar llamada"
+      }).then(async result => {
+        if(result.isDenied){
+          await completeAppointment(app);
+        }
+      });
+    }
+
+    async function completeAppointment(app){
+      const result = await Swal.fire({
+        title:"Finalizar llamada",
+        width:650,
+        html:`
+          <div class="text-start">
+            <label class="form-label small fw-bold">Status</label>
+            <select id="finalStatusInput" class="form-select mb-3">
+              <option value="COMPLETADA">COMPLETADA</option>
+              <option value="NO CONTESTO">NO CONTESTO</option>
+            </select>
+            <label class="form-label small fw-bold">Comentarios opcionales</label>
+            <textarea id="finalCommentsInput" class="form-control" rows="5" placeholder="Comentarios de la llamada, si aplica..."></textarea>
+          </div>
+        `,
+        showCancelButton:true,
+        confirmButtonText:"Finalizar",
+        cancelButtonText:"Regresar",
+        preConfirm:() => {
+          const finalStatus = document.getElementById("finalStatusInput").value;
+          const comments = document.getElementById("finalCommentsInput").value.trim();
+          if(!finalStatus){
+            Swal.showValidationMessage("Selecciona un status.");
+            return false;
+          }
+          return {finalStatus, comments};
+        }
+      });
+
+      if(!result.isConfirmed) return;
+
+      const payload = {
+        action:"completeClient",
+        groupId:app.groupId,
+        rowId:app.rowId,
+        clientId:app.clientId,
+        clientName:app.clientName,
+        finalStatus:result.value.finalStatus,
+        comments:result.value.comments
+      };
+
+      try{
+        showLoading(true);
+
+        if(!backendConfigured()){
+          const localRes = completeLocalClient(payload);
+          calendarAppointments = loadLocalAgendaForCurrentWeek();
+          renderAll();
+          Swal.fire("Eliminado", "", "success");
+          return;
+        }
+
+        const res = await apiRequest(payload);
+        if(!res.success) throw new Error(res.message || "No se pudo finalizar en Sheet");
+        await refreshAgenda(false);
+        Swal.fire("Eliminado", "", "success");
+      }catch(err){
+        console.error("No se pudo enviar la finalización a Apps Script.", err);
+        const localRes = completeLocalClient(payload);
+        calendarAppointments = loadLocalAgendaForCurrentWeek();
+        renderAll();
+        Swal.fire("Eliminado", "", "success");
+      }finally{
+        showLoading(false);
+      }
+    }
+
+    function mergeAgendaWithLocal(serverRows){
+      const localRows = loadLocalAgendaForCurrentWeek();
+      const merged = Array.isArray(serverRows) ? serverRows.slice() : [];
+      const seen = new Set(merged.map(item => {
+        const app = normalizeAppointmentForUI(item);
+        return `${app.groupId}|${app.clientId}|${app.date}|${app.startTime}|${app.endTime}`;
+      }));
+
+      localRows.forEach(item => {
+        const app = normalizeAppointmentForUI(item);
+        const key = `${app.groupId}|${app.clientId}|${app.date}|${app.startTime}|${app.endTime}`;
+        if(!seen.has(key)){
+          merged.push(item);
+          seen.add(key);
+        }
+      });
+
+      return merged;
+    }
+
+    async function refreshAgenda(showOverlay = true){
+      if(!backendConfigured()){
+        calendarAppointments = loadLocalAgendaForCurrentWeek();
+        renderAll();
+        return;
+      }
+
+      try{
+        if(showOverlay) showLoading(true);
+        const {monday,saturday} = getWeekRangeFromDate(currentSelectedDate);
+        const res = await apiGet({
+          action:"getAgenda",
+          from:toYMD(monday),
+          to:toYMD(saturday),
+          mode:currentMode
+        });
+
+        if(!res.success) throw new Error(res.message || "No se pudo cargar la agenda");
+        const serverRows = Array.isArray(res.data) ? res.data : [];
+        calendarAppointments = mergeAgendaWithLocal(serverRows);
+        renderAll();
+      }catch(err){
+        console.warn("No se pudo conectar con Apps Script. Se mostrará la agenda local para evitar que desaparezcan registros capturados en este navegador.", err);
+        calendarAppointments = loadLocalAgendaForCurrentWeek();
+        renderAll();
+        if(showOverlay){
+          Swal.fire("Agenda local", "No pude leer la Sheet en este momento. Te estoy mostrando cualquier respaldo local de este navegador. Revisa que el Apps Script esté actualizado y desplegado.", "warning");
+        }
+      }finally{
+        if(showOverlay) showLoading(false);
+      }
+    }
+
+    function loadLocalAgenda(){
+      try{
+        return JSON.parse(localStorage.getItem(LOCAL_AGENDA_KEY) || "[]");
+      }catch(e){
+        return [];
+      }
+    }
+
+    function saveLocalAgenda(items){
+      localStorage.setItem(LOCAL_AGENDA_KEY, JSON.stringify(items || []));
+    }
+
+    function loadLocalFollowup(){
+      try{
+        return JSON.parse(localStorage.getItem(LOCAL_FOLLOWUP_KEY) || "[]");
+      }catch(e){
+        return [];
+      }
+    }
+
+    function saveLocalFollowup(items){
+      localStorage.setItem(LOCAL_FOLLOWUP_KEY, JSON.stringify(items || []));
+    }
+
+    function loadLocalAgendaForCurrentWeek(){
+      const {monday,saturday} = getWeekRangeFromDate(currentSelectedDate);
+      const from = toYMD(monday);
+      const to = toYMD(saturday);
+      return loadLocalAgenda().filter(app => {
+        const date = normalizeDateToYMD(app.date);
+        const status = String(app.status || "PENDING").toUpperCase();
+        return date >= from && date <= to && status === "PENDING";
+      });
+    }
+
+    function saveLocalSlots(payload){
+      const current = loadLocalAgenda();
+      const groupId = `${payload.clientId || "SIN-ID"}-${Date.now()}`;
+      const timestamp = new Date().toISOString();
+      const rows = payload.slots.map((slot,index) => ({
+        rowId:`LOCAL-${groupId}-${index}`,
+        timestamp,
+        groupId,
+        clientId:payload.clientId || "",
+        clientName:payload.clientName || "SIN NOMBRE",
+        phone:payload.phone || "",
+        callType:CALL_TYPE,
+        context:payload.context || "",
+        dbLink:payload.dbLink || "",
+        meetLink:payload.meetLink || "",
+        date:slot.date,
+        startTime:slot.startTime,
+        endTime:slot.endTime,
+        clientTimeZone:payload.clientTimeZone || "America/New_York",
+        status:"PENDING"
+      }));
+      saveLocalAgenda(current.concat(rows));
+      return rows;
+    }
+
+    function completeLocalClient(payload){
+      const agenda = loadLocalAgenda();
+      const remaining = agenda.filter(app => String(app.groupId) !== String(payload.groupId));
+      const removed = agenda.length - remaining.length;
+      saveLocalAgenda(remaining);
+
+      const followup = loadLocalFollowup();
+      followup.push({
+        id:payload.clientId || "",
+        clientName:payload.clientName || "SIN NOMBRE",
+        status:payload.finalStatus || "COMPLETADA",
+        comentarios:payload.comments || "",
+        timestamp:new Date().toISOString()
+      });
+      saveLocalFollowup(followup);
+
+      return {success:true,message:`Cliente registrado como ${payload.finalStatus}. ${removed} disponibilidad(es) fueron retiradas de la agenda activa.`};
+    }
+
+    function buildAutoClientId(){
+      return `AUTO-${new Date().toISOString().replace(/[-:.TZ]/g,"").slice(0,14)}`;
+    }
+
+    function apiGet(params){
+      return new Promise((resolve,reject) => {
+        const callbackName = `jsonp_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const url = new URL(normalizeAppsScriptUrl(APPS_SCRIPT_URL));
+        Object.entries(params).forEach(([key,value]) => url.searchParams.set(key,value));
+        url.searchParams.set("callback", callbackName);
+
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Timeout cargando agenda desde Apps Script."));
+        }, 12000);
+
+        function cleanup(){
+          clearTimeout(timeout);
+          delete window[callbackName];
+          script.remove();
+        }
+
+        window[callbackName] = data => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("No se pudo cargar Apps Script con JSONP."));
+        };
+
+        script.src = url.toString();
+        document.body.appendChild(script);
+      });
+    }
+
+    function apiRequest(payload){
+      const action = payload && payload.action ? payload.action : "";
+      return apiGet({
+        action,
+        payload: JSON.stringify(payload || {})
+      });
+    }
+
+    function delay(ms){
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function normalizeAppointmentForUI(r){
+      return {
+        rowId:r.rowId || r.row || "",
+        timestamp:r.timestamp || r.Timestamp || "",
+        groupId:r.groupId || r["Group ID"] || "",
+        clientId:r.clientId || r["Client ID"] || "",
+        clientName:r.clientName || r["Client Name"] || "",
+        phone:r.phone || r.Phone || "",
+        callType:r.callType || r["Call Type"] || CALL_TYPE,
+        context:r.context || r.Context || "",
+        dbLink:r.dbLink || r["DB Link"] || "",
+        meetLink:r.meetLink || r["Google Meet Link"] || "",
+        clientTimeZone:r.clientTimeZone || r["Client Time Zone"] || "America/New_York",
+        date:r.date || r.Date || "",
+        startTime:r.startTime || r["Start Time"] || "",
+        endTime:r.endTime || r["End Time"] || "",
+        status:String(r.status || r.Status || "PENDING").toUpperCase()
+      };
+    }
+
+    function getWeekRangeFromDate(date){
+      const d = new Date(date);
+      const day = d.getDay();
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() + diffToMonday);
+      monday.setHours(0,0,0,0);
+
+      const saturday = new Date(monday);
+      saturday.setDate(monday.getDate() + 5);
+      saturday.setHours(23,59,59,999);
+
+      return {monday,saturday};
+    }
+
+    function getWeekDays(date){
+      const {monday} = getWeekRangeFromDate(date);
+      return Array.from({length:6},(_,i) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        return d;
+      });
+    }
+
+    function toYMD(date){
+      const d = new Date(date);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2,"0");
+      const day = String(d.getDate()).padStart(2,"0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function normalizeDateToYMD(value){
+      if(!value) return "";
+      if(value instanceof Date && !isNaN(value)) return toYMD(value);
+
+      const s = String(value).trim();
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+      const mdy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if(mdy){
+        const mm = mdy[1].padStart(2,"0");
+        const dd = mdy[2].padStart(2,"0");
+        return `${mdy[3]}-${mm}-${dd}`;
+      }
+
+      const d = new Date(s);
+      if(!isNaN(d)) return toYMD(d);
+      return "";
+    }
+
+    function formatUSDate(date){
+      const d = new Date(date);
+      return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+    }
+
+    function formatUSDateValue(value){
+      const ymd = normalizeDateToYMD(value);
+      if(!ymd) return value || "";
+      const [y,m,d] = ymd.split("-");
+      return `${Number(m)}/${Number(d)}/${y}`;
+    }
+
+    function normalizeTimeString(value){
+      if(!value) return "";
+      const s = String(value).trim();
+      const match = s.match(/^(\d{1,2}):(\d{2})/);
+      if(match) return `${match[1].padStart(2,"0")}:${match[2]}`;
+      return s;
+    }
+
+    function addMinutesToTime(time,minutes){
+      const t = normalizeTimeString(time);
+      if(!t) return "";
+      const [h,m] = t.split(":").map(Number);
+      const total = h * 60 + m + minutes;
+      const nh = Math.floor(total / 60) % 24;
+      const nm = total % 60;
+      return `${pad(nh)}:${pad(nm)}`;
+    }
+
+    function timeToMinutes(time){
+      const t = normalizeTimeString(time);
+      if(!t) return 0;
+      const [h,m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatTime(time){
+      const t = normalizeTimeString(time);
+      if(!t) return "";
+      const [h,m] = t.split(":").map(Number);
+      const suffix = h >= 12 ? "PM" : "AM";
+      const hour12 = h % 12 || 12;
+      return `${hour12}:${pad(m)} ${suffix}`;
+    }
+
+    function formatHourLabel(hour,minute){
+      return formatTime(`${pad(hour)}:${minute}`);
+    }
+
+    function labelTimeZone(tz){
+      const labels = {
+        "America/New_York":"Eastern",
+        "America/Chicago":"Central",
+        "America/Denver":"Mountain",
+        "America/Los_Angeles":"Pacific",
+        "America/Phoenix":"Arizona",
+        "America/Puerto_Rico":"Puerto Rico",
+        "America/Mexico_City":"Mexico City"
+      };
+      return labels[tz] || tz || "";
+    }
+
+    function formatClientWindow(date,start,end,clientTZ){
+      try{
+        const startDate = zonedTimeToDate(date,start,ATTY_TIME_ZONE);
+        const endDate = zonedTimeToDate(date,end,ATTY_TIME_ZONE);
+        return `${formatDateTimeInZone(startDate,clientTZ)} - ${formatTimeInZone(endDate,clientTZ)}`;
+      }catch(e){
+        return `${formatTime(start)} - ${formatTime(end)}`;
+      }
+    }
+
+    function zonedTimeToDate(date,time,timeZone){
+      const [year,month,day] = date.split("-").map(Number);
+      const [hour,minute] = normalizeTimeString(time).split(":").map(Number);
+      const utcGuess = new Date(Date.UTC(year,month-1,day,hour,minute,0));
+      const parts = getTimeZoneParts(utcGuess,timeZone);
+      const asUTC = Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute,parts.second);
+      const desiredUTC = Date.UTC(year,month-1,day,hour,minute,0);
+      const offset = asUTC - utcGuess.getTime();
+      return new Date(desiredUTC - offset);
+    }
+
+    function getTimeZoneParts(date,timeZone){
+      const formatter = new Intl.DateTimeFormat("en-US",{
+        timeZone,
+        year:"numeric",
+        month:"2-digit",
+        day:"2-digit",
+        hour:"2-digit",
+        minute:"2-digit",
+        second:"2-digit",
+        hour12:false
+      });
+      const parts = formatter.formatToParts(date).reduce((acc,p) => {
+        acc[p.type] = p.value;
+        return acc;
+      },{});
+      let hour = Number(parts.hour);
+      if(hour === 24) hour = 0;
+      return {
+        year:Number(parts.year),
+        month:Number(parts.month),
+        day:Number(parts.day),
+        hour,
+        minute:Number(parts.minute),
+        second:Number(parts.second)
+      };
+    }
+
+    function formatDateTimeInZone(date,timeZone){
+      return new Intl.DateTimeFormat("en-US",{
+        timeZone,
+        month:"numeric",
+        day:"numeric",
+        hour:"numeric",
+        minute:"2-digit",
+        hour12:true
+      }).format(date);
+    }
+
+    function formatTimeInZone(date,timeZone){
+      return new Intl.DateTimeFormat("en-US",{
+        timeZone,
+        hour:"numeric",
+        minute:"2-digit",
+        hour12:true
+      }).format(date);
+    }
+
+    async function copyToClipboard(text){
+      try{
+        await navigator.clipboard.writeText(String(text || ""));
+        Swal.showValidationMessage("");
+        const Toast = Swal.mixin({toast:true,position:"top-end",showConfirmButton:false,timer:1200,timerProgressBar:true});
+        Toast.fire({icon:"success",title:"Copiado"});
+      }catch(e){
+        const temp = document.createElement("textarea");
+        temp.value = String(text || "");
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        temp.remove();
+      }
+    }
+
+    function pad(n){
+      return String(n).padStart(2,"0");
+    }
+
+    function escapeHtml(value){
+      return String(value ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function escapeAttribute(value){
+      return escapeHtml(value).replaceAll("`", "&#096;");
+    }
+  </script>
+</body>
+</html>
